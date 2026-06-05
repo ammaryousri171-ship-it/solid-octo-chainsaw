@@ -9,7 +9,11 @@ from pydantic import BaseModel, Field, EmailStr
 from typing import List, Optional, Dict, Literal
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
-import os, uuid, logging, asyncio, json
+import os
+import uuid
+import logging
+import asyncio
+import json
 import bcrypt
 import jwt as pyjwt
 from emergentintegrations.llm.chat import LlmChat, UserMessage
@@ -285,17 +289,22 @@ async def post_job(payload: JobCreate, user=Depends(require_role("client", "admi
 async def list_jobs(category: Optional[str] = None, status_filter: Optional[str] = None,
                     client_id: Optional[str] = None, city: Optional[str] = None, limit: int = 50):
     q = {}
-    if category: q["category"] = category
-    if status_filter: q["status"] = status_filter
-    if client_id: q["client_id"] = client_id
-    if city: q["city"] = {"$regex": city, "$options": "i"}
+    if category:
+        q["category"] = category
+    if status_filter:
+        q["status"] = status_filter
+    if client_id:
+        q["client_id"] = client_id
+    if city:
+        q["city"] = {"$regex": city, "$options": "i"}
     jobs = await db.jobs.find(q, {"_id": 0}).sort("created_at", -1).limit(limit).to_list(limit)
     return jobs
 
 @api.get("/jobs/{job_id}")
 async def get_job(job_id: str):
     job = await db.jobs.find_one({"id": job_id}, {"_id": 0})
-    if not job: raise HTTPException(404, "Job not found")
+    if not job:
+        raise HTTPException(404, "Job not found")
     bids = await db.bids.find({"job_id": job_id}, {"_id": 0}).sort("created_at", -1).to_list(100)
     job["bids"] = bids
     return job
@@ -303,7 +312,8 @@ async def get_job(job_id: str):
 @api.post("/jobs/{job_id}/bid")
 async def place_bid(job_id: str, payload: BidCreate, user=Depends(require_role("worker"))):
     job = await db.jobs.find_one({"id": job_id})
-    if not job: raise HTTPException(404, "Job not found")
+    if not job:
+        raise HTTPException(404, "Job not found")
     if job["status"] != "open":
         raise HTTPException(400, "Job not open for bids")
     doc = {
@@ -332,7 +342,8 @@ async def accept_bid(job_id: str, bid_id: str, user=Depends(require_role("client
     if job["status"] != "open":
         raise HTTPException(400, "Job is no longer open; a bid was already accepted")
     bid = await db.bids.find_one({"id": bid_id, "job_id": job_id})
-    if not bid: raise HTTPException(404, "Bid not found")
+    if not bid:
+        raise HTTPException(404, "Bid not found")
     await db.jobs.update_one({"id": job_id}, {"$set": {
         "status": "accepted", "assigned_worker_id": bid["worker_id"], "final_amount": bid["amount"]
     }})
@@ -361,7 +372,8 @@ async def accept_bid(job_id: str, bid_id: str, user=Depends(require_role("client
 @api.post("/jobs/{job_id}/status")
 async def update_job_status(job_id: str, status_val: str = Query(...), user=Depends(current_user)):
     job = await db.jobs.find_one({"id": job_id})
-    if not job: raise HTTPException(404)
+    if not job:
+        raise HTTPException(404)
     if user["role"] not in ("admin",) and user["id"] not in (job.get("client_id"), job.get("assigned_worker_id")):
         raise HTTPException(403)
     await db.jobs.update_one({"id": job_id}, {"$set": {"status": status_val}})
@@ -371,7 +383,8 @@ async def update_job_status(job_id: str, status_val: str = Query(...), user=Depe
 @api.post("/bookings")
 async def create_booking(payload: BookingCreate, user=Depends(require_role("client"))):
     worker = await db.users.find_one({"id": payload.worker_id, "role": "worker"})
-    if not worker: raise HTTPException(404, "Worker not found")
+    if not worker:
+        raise HTTPException(404, "Worker not found")
     doc = {
         "id": str(uuid.uuid4()),
         "client_id": user["id"],
@@ -406,7 +419,8 @@ async def list_bookings(user=Depends(current_user)):
 @api.post("/bookings/{booking_id}/status")
 async def booking_status(booking_id: str, status_val: str = Query(...), user=Depends(current_user)):
     b = await db.bookings.find_one({"id": booking_id})
-    if not b: raise HTTPException(404)
+    if not b:
+        raise HTTPException(404)
     if user["role"] != "admin" and user["id"] not in (b["client_id"], b["worker_id"]):
         raise HTTPException(403)
     await db.bookings.update_one({"id": booking_id}, {"$set": {"status": status_val}})
@@ -462,10 +476,18 @@ async def list_conversations(user=Depends(current_user)):
             other_id = m["recipient_id"] if m["sender_id"] == user["id"] else m["sender_id"]
             seen[cid] = {"conversation_id": cid, "last_message": m["content"],
                          "last_time": m["created_at"], "other_id": other_id}
-    # enrich with other user info
+    # enrich with other user info (batched to avoid N+1 queries)
+    other_ids = list({c["other_id"] for c in seen.values()})
+    users_map = {}
+    if other_ids:
+        async for u in db.users.find(
+            {"id": {"$in": other_ids}},
+            {"_id": 0, "full_name": 1, "avatar": 1, "role": 1, "id": 1},
+        ):
+            users_map[u["id"]] = u
     out = []
     for c in seen.values():
-        other = await db.users.find_one({"id": c["other_id"]}, {"_id": 0, "full_name": 1, "avatar": 1, "role": 1, "id": 1})
+        other = users_map.get(c["other_id"])
         if other:
             c["other_name"] = other["full_name"]
             c["other_avatar"] = other.get("avatar")
@@ -557,7 +579,8 @@ async def recommend_workers(payload: dict, user=Depends(current_user)):
     city = payload.get("city", "")
 
     q = {"role": "worker"}
-    if category: q["worker_profile.category"] = category
+    if category:
+        q["worker_profile.category"] = category
     candidates = await db.users.find(q, {"_id": 0, "hashed_password": 0}).limit(20).to_list(20)
     if not candidates:
         return {"recommendations": [], "rationale": "No workers found in this category."}
@@ -590,7 +613,8 @@ Rank the TOP 5 workers best suited for this job. Return ONLY valid JSON in this 
         txt = response.strip()
         if txt.startswith("```"):
             txt = txt.split("```")[1]
-            if txt.startswith("json"): txt = txt[4:]
+            if txt.startswith("json"):
+                txt = txt[4:]
         start, end = txt.find("{"), txt.rfind("}")
         if start >= 0 and end > start:
             txt = txt[start:end+1]
@@ -614,7 +638,8 @@ Rank the TOP 5 workers best suited for this job. Return ONLY valid JSON in this 
 @api.post("/payments")
 async def create_payment(payload: PaymentCreate, user=Depends(current_user)):
     booking = await db.bookings.find_one({"id": payload.booking_id})
-    if not booking: raise HTTPException(404, "Booking not found")
+    if not booking:
+        raise HTTPException(404, "Booking not found")
     if user["role"] != "admin" and booking["client_id"] != user["id"]:
         raise HTTPException(403, "You can only pay for your own bookings")
     doc = {
@@ -641,7 +666,8 @@ async def list_payments(user=Depends(current_user)):
 @api.get("/invoices/{booking_id}")
 async def get_invoice(booking_id: str, user=Depends(current_user)):
     b = await db.bookings.find_one({"id": booking_id}, {"_id": 0})
-    if not b: raise HTTPException(404)
+    if not b:
+        raise HTTPException(404)
     if user["role"] != "admin" and user["id"] not in (b["client_id"], b["worker_id"]):
         raise HTTPException(403)
     pay = await db.payments.find_one({"booking_id": booking_id}, {"_id": 0}, sort=[("created_at", -1)])
@@ -656,8 +682,11 @@ async def admin_stats(user=Depends(require_role("admin"))):
     clients_count = await db.users.count_documents({"role": "client"})
     jobs_count = await db.jobs.count_documents({})
     bookings_count = await db.bookings.count_documents({})
-    payments = await db.payments.find({"status": "succeeded"}, {"amount": 1}).to_list(10000)
-    revenue = sum(p["amount"] for p in payments)
+    revenue_agg = await db.payments.aggregate([
+        {"$match": {"status": "succeeded"}},
+        {"$group": {"_id": None, "total": {"$sum": "$amount"}}},
+    ]).to_list(1)
+    revenue = revenue_agg[0]["total"] if revenue_agg else 0
     return {
         "users": users_count, "workers": workers_count, "clients": clients_count,
         "jobs": jobs_count, "bookings": bookings_count, "revenue": revenue
