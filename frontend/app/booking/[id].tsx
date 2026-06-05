@@ -111,7 +111,7 @@ export default function BookingDetail() {
       </ScrollView>
 
       <Modal visible={showPay} animationType="slide" transparent onRequestClose={() => setShowPay(false)}>
-        <View style={styles.modalBg}><View style={styles.modal}>
+        <View style={styles.modalBg}><ScrollView style={styles.modal} contentContainerStyle={{ gap: SPACE.sm, paddingBottom: SPACE.lg }} keyboardShouldPersistTaps="handled">
           <Text style={styles.modalTitle}>{t('payment_method')}</Text>
           {METHODS.map((m) => (
             <TouchableOpacity key={m.id} style={[styles.payRow, method === m.id && { borderColor: COLORS.primary, backgroundColor: COLORS.primaryLight }]} onPress={() => setMethod(m.id)} testID={`pay-${m.id}`}>
@@ -121,11 +121,11 @@ export default function BookingDetail() {
             </TouchableOpacity>
           ))}
           <TouchableOpacity style={styles.cta} onPress={pay} testID="confirm-payment-btn"><Text style={styles.ctaText}>{t('pay_now')} ${b.amount}</Text></TouchableOpacity>
-        </View></View>
+        </ScrollView></View>
       </Modal>
 
       <Modal visible={showRate} animationType="slide" transparent onRequestClose={() => setShowRate(false)}>
-        <View style={styles.modalBg}><View style={styles.modal}>
+        <View style={styles.modalBg}><ScrollView style={styles.modal} contentContainerStyle={{ gap: SPACE.sm, paddingBottom: SPACE.lg }} keyboardShouldPersistTaps="handled">
           <Text style={styles.modalTitle}>{t('rate_worker')}</Text>
           <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
             {[1, 2, 3, 4, 5].map((n) => (
@@ -136,7 +136,7 @@ export default function BookingDetail() {
           </View>
           <TextInput style={[styles.input, { height: 100 }]} multiline placeholder={t('your_review')} value={comment} onChangeText={setComment} testID="review-input" />
           <TouchableOpacity style={styles.cta} onPress={submitReview} testID="submit-review-btn"><Text style={styles.ctaText}>{t('submit_review')}</Text></TouchableOpacity>
-        </View></View>
+        </ScrollView></View>
       </Modal>
     </SafeAreaView>
   );
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
   cta: { padding: 16, borderRadius: RADIUS.md, alignItems: 'center', backgroundColor: COLORS.primary },
   ctaText: { color: '#fff', fontWeight: '800', fontSize: 15 },
   modalBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
-  modal: { backgroundColor: '#fff', padding: SPACE.lg, borderTopLeftRadius: 24, borderTopRightRadius: 24, gap: SPACE.sm },
+  modal: { backgroundColor: '#fff', padding: SPACE.lg, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '88%' },
   modalTitle: { fontSize: 20, fontWeight: '800', color: COLORS.text, marginBottom: 4 },
   payRow: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: RADIUS.md, borderWidth: 1.5, borderColor: COLORS.border },
   input: { borderWidth: 1, borderColor: COLORS.border, borderRadius: RADIUS.md, padding: 12, color: COLORS.text },

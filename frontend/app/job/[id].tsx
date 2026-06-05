@@ -87,7 +87,7 @@ export default function JobDetail() {
 
       <Modal visible={showBid} animationType="slide" transparent onRequestClose={() => setShowBid(false)}>
         <View style={styles.modalBg}>
-          <View style={styles.modal}>
+          <ScrollView style={styles.modal} contentContainerStyle={{ gap: SPACE.sm, paddingBottom: SPACE.lg }} keyboardShouldPersistTaps="handled">
             <Text style={styles.modalTitle}>{t('place_bid')}</Text>
             <TextInput style={styles.input} placeholder={t('bid_amount')} keyboardType="numeric" value={bidForm.amount} onChangeText={(v) => setBidForm({ ...bidForm, amount: v })} testID="bid-amount-input" />
             <TextInput style={styles.input} placeholder={t('estimated_days')} keyboardType="numeric" value={bidForm.estimated_days} onChangeText={(v) => setBidForm({ ...bidForm, estimated_days: v })} testID="bid-days-input" />
@@ -96,7 +96,7 @@ export default function JobDetail() {
               <TouchableOpacity style={[styles.modalBtn, { backgroundColor: COLORS.border }]} onPress={() => setShowBid(false)}><Text style={{ fontWeight: '700' }}>{t('cancel')}</Text></TouchableOpacity>
               <TouchableOpacity style={[styles.modalBtn, { backgroundColor: COLORS.primary }]} onPress={placeBid} testID="bid-submit-btn"><Text style={{ color: '#fff', fontWeight: '800' }}>{t('submit')}</Text></TouchableOpacity>
             </View>
-          </View>
+          </ScrollView>
         </View>
       </Modal>
     </SafeAreaView>
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
   bottom: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: SPACE.lg, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: COLORS.border },
   cta: { backgroundColor: COLORS.primary, padding: 16, borderRadius: RADIUS.md, alignItems: 'center' },
   modalBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
-  modal: { backgroundColor: '#fff', padding: SPACE.lg, borderTopLeftRadius: 24, borderTopRightRadius: 24, gap: SPACE.sm },
+  modal: { backgroundColor: '#fff', padding: SPACE.lg, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '88%' },
   modalTitle: { fontSize: 20, fontWeight: '800', color: COLORS.text, marginBottom: 4 },
   input: { borderWidth: 1, borderColor: COLORS.border, borderRadius: RADIUS.md, padding: 12, color: COLORS.text },
   modalBtn: { flex: 1, padding: 14, borderRadius: RADIUS.md, alignItems: 'center', marginTop: 4 },

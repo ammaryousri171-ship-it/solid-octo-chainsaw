@@ -1,0 +1,45 @@
+{
+  "summary": "RETEST of the modal-overflow fix at mobile viewport 390x844. All four previously-blocked bottom-sheet modals now render their primary CTA visible inside the viewport (confirm-booking-btn @ y=398, confirm-payment-btn @ y=524, bid-submit-btn @ y=344, submit-review-btn @ y=308 - all within 844px). End-to-end booking, payment, place-bid, accept-bid, complete and review flows all succeed. Register flow with the new prefixed testIDs (register-email-input/-password-input/-name-input/-phone-input/-back-btn/-submit-btn) also passes - new client created and routed to /home. ScrollView wrapper + maxHeight 88% correctly resolves the overflow. Null guards in worker/[id].tsx confirmed in code (w.full_name||'?', (w.rating_avg||0).toFixed(1)). Six end-to-end flows tested = 6/6 pass.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {
+        "flow": "booking/[id].tsx hard-reload (page.reload) -> 401",
+        "issue": "After a logged-in session, calling a hard reload on /booking/{id} causes the booking list fetch to return 401 and the page stays on the loading spinner. The fetch likely fires before the auth provider rehydrates token from storage. Only reproducible on hard refresh; in-app navigation works fine. Pre-existing, NOT introduced by this iteration's fix.",
+        "affected_testIDs": ["pay-now-btn", "rate-btn", "complete-btn"]
+      }
+    ],
+    "design_issues": [
+      {
+        "screen": "Global (react-native-web)",
+        "issues": [
+          "Still emits console deprecation: 'shadow*' style props are deprecated. Use boxShadow' (src/theme.ts SHADOW.*)",
+          "Still emits 'props.pointerEvents is deprecated. Use style.pointerEvents'"
+        ]
+      }
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": [
+    "/app/test_reports/iteration_1.json (backend baseline)",
+    "/app/test_reports/iteration_2.json (original modal-overflow finding)"
+  ],
+  "action_items": [
+    "(Optional, pre-existing) Fix auth-token rehydration race so hard-reloading /booking/{id} doesn't fire the /api/bookings request before the token loads. Could be a quick fix: don't call api() until `token` is non-null in the useEffect.",
+    "(Refactor, carried forward) booking/[id].tsx still fetches /bookings (list) then .find(); should use GET /api/bookings/{id} for efficiency.",
+    "(Polish, carried forward) Migrate SHADOW.* in src/theme.ts from deprecated shadow* props to boxShadow.",
+    "(Polish) Consider extracting the bottom-sheet modal pattern (now duplicated 4x with the ScrollView+maxHeight 88% structure) into a single shared <BottomSheet> component."
+  ],
+  "critical_code_review_comments": [
+    "Modal scroll fix is consistent across all 4 modals (worker/[id].tsx L99, job/[id].tsx L90, booking/[id].tsx L114 & L128) - good consistency, but ripe for extraction into a shared component to avoid future drift.",
+    "register.tsx now uses register-* prefixed testIDs as documented; login.tsx still uses bare email-input/password-input - if both screens still mount simultaneously this asymmetry could resurface. Recommend matching prefix on login screen too (login-*)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "not retested (frontend-only iteration)", "frontend": "100% (6/6 flows: register, booking-create, payment, place-bid, accept-bid+auto-booking, review)"},
+  "seed_data_creation": "Created via UI: 1 client (test_client_1780681472@example.com / Pass@1234); 1 job 'TEST Job retest iter3' id=00bc4528-b02b-471d-bc10-3d95a3dacb45 (now status=accepted, no longer open); 2 bookings (the manual one + 1 auto from accept-bid id=dd9b2830-4e20-4a2d-9afa-dbe98372024e, status=completed, paid=false); 1 bid (TEST_bid_iter3 $250); 1 review (TEST_review_iter3, 4 stars).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Modal-overflow bug from iter 2 is fully resolved on mobile 390x844 viewport. All 4 bottom-sheet modals (booking creation, payment, place-bid, review) render their CTA inside the viewport because of the ScrollView+maxHeight 88% wrapper. Register flow with prefixed testIDs works. Place-bid + accept-bid auto-booking + mark-complete + review chain all work end-to-end via in-app navigation. ONE residual issue: hard reload of /booking/{id} returns 401 from /api/bookings (auth/token rehydration race) - pre-existing and out of scope for this iteration. The (auth) duplicate-testID issue may persist for login.tsx; tests used a fallback to plain `email-input`. Seed data note: only the existing seed plus our test data remain; new test runs may need to post a fresh job since the iter3 job is no longer open.",
+  "rca_of_issue": "Iter 2 RCA confirmed: modal content was a fixed-height <View> that overflowed below y=844 on a phone. Fix applied by main agent: change the inner <View style={styles.modal}> to <ScrollView style={styles.modal}> with maxHeight:'88%' and a contentContainerStyle for spacing. This caps the modal at 88% of viewport height (≈743px on a 844 viewport) and lets the content scroll inside. Verified bounding-box of the bottom-most CTA is well within 844px on every modal."
+}

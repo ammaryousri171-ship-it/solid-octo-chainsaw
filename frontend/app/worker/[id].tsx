@@ -41,7 +41,7 @@ export default function WorkerDetail() {
       <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
         <View style={styles.head}>
           <TouchableOpacity onPress={() => router.back()} style={styles.back}><Ionicons name="chevron-back" size={26} color={COLORS.text} /></TouchableOpacity>
-          <View style={styles.avatar}><Text style={styles.avatarText}>{w.full_name[0]}</Text></View>
+          <View style={styles.avatar}><Text style={styles.avatarText}>{(w.full_name || '?')[0]}</Text></View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <Text style={styles.name}>{w.full_name}</Text>
             <Ionicons name="checkmark-circle" size={18} color={COLORS.primary} />
@@ -49,7 +49,7 @@ export default function WorkerDetail() {
           <Text style={styles.cat}>{wp.category} • {wp.city}</Text>
           <View style={{ flexDirection: 'row', gap: 6, marginTop: 6 }}>
             <Ionicons name="star" size={16} color={COLORS.star} />
-            <Text style={styles.rating}>{w.rating_avg.toFixed(1)} ({w.rating_count} {t('reviews')})</Text>
+            <Text style={styles.rating}>{(w.rating_avg || 0).toFixed(1)} ({w.rating_count || 0} {t('reviews')})</Text>
           </View>
         </View>
 
@@ -96,7 +96,7 @@ export default function WorkerDetail() {
 
       <Modal visible={showBook} animationType="slide" transparent onRequestClose={() => setShowBook(false)}>
         <View style={styles.modalBg}>
-          <View style={styles.modal}>
+          <ScrollView style={styles.modal} contentContainerStyle={{ gap: SPACE.sm, paddingBottom: SPACE.lg }} keyboardShouldPersistTaps="handled">
             <Text style={styles.modalTitle}>{t('new_booking')}</Text>
             <TextInput style={styles.input} placeholder={t('job_title')} value={form.job_title} onChangeText={(v) => setForm({ ...form, job_title: v })} testID="booking-title-input" />
             <TextInput style={[styles.input, { height: 80 }]} placeholder={t('description')} multiline value={form.description} onChangeText={(v) => setForm({ ...form, description: v })} testID="booking-desc-input" />
@@ -106,7 +106,7 @@ export default function WorkerDetail() {
               <TouchableOpacity style={[styles.modalBtn, { backgroundColor: COLORS.border }]} onPress={() => setShowBook(false)}><Text style={{ fontWeight: '700' }}>{t('cancel')}</Text></TouchableOpacity>
               <TouchableOpacity style={[styles.modalBtn, { backgroundColor: COLORS.primary }]} onPress={book} testID="confirm-booking-btn"><Text style={{ color: '#fff', fontWeight: '800' }}>{t('confirm_booking')}</Text></TouchableOpacity>
             </View>
-          </View>
+          </ScrollView>
         </View>
       </Modal>
     </SafeAreaView>
@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
   chatBtn: { flex: 1, flexDirection: 'row', backgroundColor: COLORS.primaryLight, padding: 14, borderRadius: RADIUS.md, alignItems: 'center', justifyContent: 'center', gap: 6 },
   bookBtn: { flex: 1, backgroundColor: COLORS.primary, padding: 14, borderRadius: RADIUS.md, alignItems: 'center' },
   modalBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
-  modal: { backgroundColor: '#fff', padding: SPACE.lg, borderTopLeftRadius: 24, borderTopRightRadius: 24, gap: SPACE.sm },
+  modal: { backgroundColor: '#fff', padding: SPACE.lg, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '88%' },
   modalTitle: { fontSize: 20, fontWeight: '800', color: COLORS.text, marginBottom: 4 },
   input: { borderWidth: 1, borderColor: COLORS.border, borderRadius: RADIUS.md, padding: 12, color: COLORS.text },
   modalBtn: { flex: 1, padding: 14, borderRadius: RADIUS.md, alignItems: 'center' },

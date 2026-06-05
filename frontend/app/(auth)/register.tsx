@@ -30,7 +30,7 @@ export default function Register() {
     <SafeAreaView style={styles.bg} edges={['top', 'bottom']}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-          <TouchableOpacity onPress={() => router.back()} style={styles.back}><Ionicons name="chevron-back" size={26} color={COLORS.text} /></TouchableOpacity>
+          <TouchableOpacity onPress={() => router.back()} style={styles.back} testID="register-back-btn"><Ionicons name="chevron-back" size={26} color={COLORS.text} /></TouchableOpacity>
           <Text style={styles.h1}>{t('create_account')}</Text>
 
           <Text style={styles.label}>{t('select_role')}</Text>
@@ -44,13 +44,13 @@ export default function Register() {
           </View>
 
           <View style={styles.field}><Text style={styles.label}>{t('full_name')}</Text>
-            <TextInput style={styles.input} value={form.full_name} onChangeText={(v) => onChange('full_name', v)} testID="name-input" /></View>
+            <TextInput style={styles.input} value={form.full_name} onChangeText={(v) => onChange('full_name', v)} testID="register-name-input" /></View>
           <View style={styles.field}><Text style={styles.label}>{t('email')}</Text>
-            <TextInput style={styles.input} value={form.email} onChangeText={(v) => onChange('email', v)} autoCapitalize="none" keyboardType="email-address" testID="email-input" /></View>
+            <TextInput style={styles.input} value={form.email} onChangeText={(v) => onChange('email', v)} autoCapitalize="none" keyboardType="email-address" testID="register-email-input" /></View>
           <View style={styles.field}><Text style={styles.label}>{t('phone')}</Text>
-            <TextInput style={styles.input} value={form.phone} onChangeText={(v) => onChange('phone', v)} keyboardType="phone-pad" testID="phone-input" /></View>
+            <TextInput style={styles.input} value={form.phone} onChangeText={(v) => onChange('phone', v)} keyboardType="phone-pad" testID="register-phone-input" /></View>
           <View style={styles.field}><Text style={styles.label}>{t('password')}</Text>
-            <TextInput style={styles.input} value={form.password} onChangeText={(v) => onChange('password', v)} secureTextEntry testID="password-input" /></View>
+            <TextInput style={styles.input} value={form.password} onChangeText={(v) => onChange('password', v)} secureTextEntry testID="register-password-input" /></View>
 
           {err ? <Text style={styles.err}>{err}</Text> : null}
 
