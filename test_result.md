@@ -264,9 +264,18 @@ test_plan:
 agent_communication:
     -agent: "main"
     -message: |
-      Forked job. Entire backend+frontend was scaffolded in one pass by previous agent and NEVER tested.
-      App loads fine (landing page verified via screenshot). Please run a full BACKEND test pass first
-      against all endpoints using seeded credentials in /app/memory/test_credentials.md
-      (admin@worklink.com/Admin@123, client@worklink.com/Client@123, workers share Worker@123).
-      Focus on auth, jobs+bidding+accept->booking flow, bookings, reviews, chat (REST+WS), AI recommend,
-      payments, admin stats. Report any 4xx/5xx and schema mismatches.
+      Forked job. Entire backend+frontend was scaffolded by previous agent and NEVER tested.
+    -agent: "testing"
+    -message: |
+      Backend iter1: 54/54 pytest passed. Frontend iter2: 12/14 passed; critical modal-overflow bug
+      (booking/bid/payment/review confirm buttons off-screen). Frontend iter3 retest: 6/6 modal flows
+      pass after ScrollView+maxHeight fix. AI recommend falls back to rating-based due to Emergent LLM
+      budget cap (flow works, returns 200).
+    -agent: "main"
+    -message: |
+      Applied fixes: (1) accept-bid idempotency (rejects if job not open), (2) payment ownership check,
+      (3) CORS allow_credentials=False (Bearer-token auth), (4) wrapped all 4 bottom-sheet modals in
+      ScrollView+maxHeight 88%, (5) null guards on worker/[id].tsx, (6) disambiguated register testIDs,
+      (7) guarded booking/[id].tsx fetch on token to fix reload 401 race. All verified working.
+      NOTE: Payments are SIMULATED (no real Stripe/PayPal call). AI ranking effectively disabled until
+      Emergent LLM budget is raised (graceful fallback active).

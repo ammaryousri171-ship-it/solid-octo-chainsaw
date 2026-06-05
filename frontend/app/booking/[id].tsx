@@ -29,12 +29,13 @@ export default function BookingDetail() {
   const [comment, setComment] = useState('');
 
   const load = async () => {
+    if (!token) return;
     try {
       const list = await api('/bookings', {}, token);
       setB(list.find((x: any) => x.id === id));
     } catch {}
   };
-  useEffect(() => { load(); }, [id]);
+  useEffect(() => { load(); }, [id, token]);
 
   if (!b) return <SafeAreaView style={styles.bg}><ActivityIndicator color={COLORS.primary} style={{ marginTop: 60 }} /></SafeAreaView>;
 
