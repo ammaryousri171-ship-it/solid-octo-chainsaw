@@ -327,8 +327,10 @@ async def place_bid(job_id: str, payload: BidCreate, user=Depends(require_role("
 @api.post("/jobs/{job_id}/accept-bid/{bid_id}")
 async def accept_bid(job_id: str, bid_id: str, user=Depends(require_role("client", "admin"))):
     job = await db.jobs.find_one({"id": job_id})
-    if not job or job["client_id"] != user["id"]:
+    if not job or (user["role"] != "admin" and job["client_id"] != user["id"]):
         raise HTTPException(403, "Not your job")
+    if job["status"] != "open":
+        raise HTTPException(400, "Job is no longer open; a bid was already accepted")
     bid = await db.bids.find_one({"id": bid_id, "job_id": job_id})
     if not bid: raise HTTPException(404, "Bid not found")
     await db.jobs.update_one({"id": job_id}, {"$set": {
@@ -613,6 +615,8 @@ Rank the TOP 5 workers best suited for this job. Return ONLY valid JSON in this 
 async def create_payment(payload: PaymentCreate, user=Depends(current_user)):
     booking = await db.bookings.find_one({"id": payload.booking_id})
     if not booking: raise HTTPException(404, "Booking not found")
+    if user["role"] != "admin" and booking["client_id"] != user["id"]:
+        raise HTTPException(403, "You can only pay for your own bookings")
     doc = {
         "id": str(uuid.uuid4()),
         "booking_id": payload.booking_id,
@@ -722,7 +726,7 @@ async def on_startup():
 app.include_router(api)
 app.add_middleware(
     CORSMiddleware,
-    allow_credentials=True,
+    allow_credentials=False,
     allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],

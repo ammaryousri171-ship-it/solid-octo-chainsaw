@@ -1,0 +1,75 @@
+{
+  "summary": "First end-to-end frontend test of WorkLink Expo web preview at 390x844 (mobile viewport). Auth (landing, login as client/admin/worker, register new client), navigation, role-gating (Admin tab only for admin, Post-Job only for client, 'Open Jobs' label for worker), language selection (EN/AR/UR including RTL), search worker list (17 cards returned), worker detail page, job-post form, profile language switch, and logout ALL WORK. Admin dashboard renders all 6 stat cards correctly (Total Users 16, Workers 11, Clients 4, Total Jobs 3, Bookings 8, Revenue $1000). One CRITICAL mobile UI bug found: the New-Booking modal in worker/[id].tsx overflows the 844px viewport and the 'Confirm Booking' CTA is off-screen with no way to scroll inside the modal. The same pattern is used in job/[id].tsx (place-bid modal) and booking/[id].tsx (payment + review modals) so all four modals are affected on small phones. Also found a (auth) stack mounting issue where login and register screens are both mounted simultaneously, causing duplicate data-testid values that complicate automated testing. No JS page errors or red screens. Deprecation warnings detected for shadow* props and props.pointerEvents from react-native-web.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "worker/[id].tsx New Booking Modal (and similar modals in job/[id].tsx, booking/[id].tsx)",
+        "issue": "Modal slides up from bottom as a plain View; content (4 TextInputs + Cancel/Confirm buttons) is taller than the visible area on a 390x844 viewport, so the 'Confirm Booking' button is OFF-SCREEN and the modal does not scroll. User cannot complete a booking on a normal phone. Same issue affects place-bid modal in job/[id].tsx and payment + review modals in booking/[id].tsx (they use the same `modalBg: justifyContent:'flex-end'` + plain `<View>` pattern).",
+        "testID": "confirm-booking-btn",
+        "priority": "CRITICAL"
+      },
+      {
+        "component": "(auth) stack - login.tsx + register.tsx",
+        "issue": "Both screens are mounted in the DOM at the same time (expo-router Stack default), so duplicate data-testid attributes exist for `email-input`, `password-input`, `name-input`, `phone-input`, `brand-name`, `back-btn`, etc. Strict-mode Playwright selectors return multiple matches; the hidden one is often picked first. Functional UI is fine for real users but this is brittle for tests and a11y. Recommend unique testIDs per screen (e.g., `login-email-input` vs `register-email-input`).",
+        "testID": "email-input/password-input/name-input/phone-input/back-btn",
+        "priority": "MEDIUM"
+      },
+      {
+        "component": "worker/[id].tsx line 52",
+        "issue": "Renders `w.rating_avg.toFixed(1)` and `w.full_name[0]` without null guards. If a newly-registered worker (with empty worker_profile or null rating_avg) is opened, the screen will crash. Current seeded workers all have valid values so didn't reproduce, but adding `(w.rating_avg||0).toFixed(1)` is safer (home.tsx already does this).",
+        "testID": "",
+        "priority": "LOW"
+      }
+    ],
+    "integration_issues": [
+      {
+        "flow": "booking detail",
+        "issue": "booking/[id].tsx loads the single booking by GET /api/bookings then .find(x=>x.id===id) client-side instead of GET /api/bookings/{id}. Works but inefficient and leaks all the user's bookings on every detail open.",
+        "affected_testIDs": ["pay-now-btn", "chat-btn"]
+      }
+    ],
+    "design_issues": [
+      {
+        "screen": "Global (react-native-web)",
+        "issues": [
+          "Console deprecation: 'shadow*' style props are deprecated. Use 'boxShadow'. Comes from src/theme.ts SHADOW.* — should be migrated to RN 0.76+ boxShadow style for web compatibility.",
+          "Console deprecation: 'props.pointerEvents is deprecated. Use style.pointerEvents'. Likely from a third-party RN lib; low priority but worth tracking."
+        ]
+      }
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_worklink_backend.py (existing from iter 1)",
+    "/app/test_reports/iteration_1.json (backend baseline)"
+  ],
+  "action_items": [
+    "FIX (critical): Make all bottom-sheet modals scrollable on mobile. Wrap the modal `<View style={styles.modal}>` content in a `<ScrollView>` (or set `maxHeight: '85%'` + scroll). Affected files: app/worker/[id].tsx (booking modal), app/job/[id].tsx (place-bid modal), app/booking/[id].tsx (payment modal + rate-worker modal).",
+    "FIX: Disambiguate testIDs between (auth)/login.tsx and (auth)/register.tsx (e.g., prefix with login-/register-). Currently both mount simultaneously and share testIDs.",
+    "FIX (defensive): In app/worker/[id].tsx, guard `w.rating_avg.toFixed(1)` with `(w.rating_avg||0).toFixed(1)` and `w.full_name[0]` with `w.full_name?.[0] || '?'` so newly-registered workers with no profile don't crash the screen.",
+    "REFACTOR: app/booking/[id].tsx should call GET /api/bookings/{id} (already exists in backend) instead of pulling the full list and filtering client-side.",
+    "MIGRATE: src/theme.ts SHADOW.* uses deprecated shadow* props — switch to `boxShadow` for cross-platform support.",
+    "Backend (from iter 1, still relevant): add ownership check to POST /api/payments; add enum validation to status_val; add idempotency on accept-bid; switch POST /api/messages to JSON body."
+  ],
+  "critical_code_review_comments": [
+    "Modal pattern is duplicated 4 times across worker/[id].tsx, job/[id].tsx, booking/[id].tsx with the same overflow bug — extract a shared `<BottomSheetModal>` component that handles scrolling and safe-area.",
+    "(auth)/_layout.tsx renders a Stack so both login and register stay mounted; tests must use `visible=true` filters to disambiguate. Consider unique testIDs.",
+    "booking/[id].tsx fetches /bookings (list) instead of /bookings/{id} (detail).",
+    "Several screens import `SHADOW` from src/theme but SHADOW uses deprecated shadow* properties.",
+    "worker/[id].tsx assumes rating_avg is non-null (line 52); home.tsx already defensively coalesces with `|| 0`."
+  ],
+  "updated_files": [],
+  "success_rate": {
+    "backend": "100% (from iter 1, 54/54)",
+    "frontend": "~85% (12/14 scenarios pass; booking-modal-on-mobile unusable, register/login testID collision)"
+  },
+  "seed_data_creation": "Created one test client via UI register: test_client_85914@example.com / Pass@1234 (no booking persisted since modal CTA off-screen). No other persistent test data added in this iteration.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "After main agent fixes the bottom-sheet modal overflow, re-run the booking flow (worker detail -> Book Now -> Confirm Booking -> /booking/{id} -> Pay Now -> Leave Review) and the bid flow (login as worker -> Jobs tab -> open a job -> Place Bid). Also re-test the chat flow (booking detail -> chat-btn -> message-input -> send-btn) which was reachable via the booking-detail chat-btn but couldn't be exercised because the booking creation was blocked. Use `page.locator('[data-testid=\"email-input\"]').locator('visible=true')` when interacting with auth screens until duplicate-testID issue is fixed. Mobile viewport: 390x844.",
+  "rca_of_issue": "Bottom-sheet modals in worker/[id].tsx, job/[id].tsx, and booking/[id].tsx all use `<Modal animationType='slide' transparent>` with a backdrop `<View style={{flex:1, justifyContent:'flex-end'}}>` wrapping a plain `<View style={styles.modal}>`. The inner modal View has no maxHeight and no ScrollView, so when total intrinsic content height (title + 4 TextInputs + button row) exceeds the bottom portion of the screen, the bottom-aligned content gets clipped below the viewport. On the 390x844 test viewport the New Booking modal renders the inputs visible but the Cancel/Confirm Booking button row is rendered below y=844 and there is no way to scroll inside the modal. Fix: wrap modal content in ScrollView with `keyboardShouldPersistTaps='handled'` and set modal `maxHeight: '88%'`."
+}
