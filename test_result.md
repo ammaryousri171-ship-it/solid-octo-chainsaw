@@ -101,3 +101,172 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: |
+  WorkLink: A modern professional SaaS mobile/web app connecting clients with workers/contractors
+  across multiple industries. MVP: Client & worker registration (JWT Auth), multi-language (EN, AR-RTL,
+  UR-RTL), AI-powered worker recommendations (Emergent LLM/Claude), Stripe & PayPal payments (simulated),
+  real-time chat (WebSocket), job posting, bidding, booking/scheduling, reviews, and an Admin dashboard.
+
+backend:
+  - task: "Auth - register & login (JWT, multi-role)"
+    implemented: true
+    working: "NA"
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "Scaffolded by previous fork, never tested. bcrypt + pyjwt. Seed creates admin/client/8 workers."
+  - task: "Categories & Workers listing/filtering"
+    implemented: true
+    working: "NA"
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "GET /api/categories, GET /api/workers with category/city/rating/q filters, GET /api/workers/{id}."
+  - task: "Jobs - post/list/get, bidding, accept-bid -> auto booking"
+    implemented: true
+    working: "NA"
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "Role-gated. Client posts job, worker bids, client accepts -> booking auto-created."
+  - task: "Bookings create/list/status"
+    implemented: true
+    working: "NA"
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "Client creates direct booking; list scoped by role."
+  - task: "Reviews create + worker rating aggregation"
+    implemented: true
+    working: "NA"
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "Client posts review, recalculates rating_avg/count."
+  - task: "Chat - REST messages + conversations + WebSocket"
+    implemented: true
+    working: "NA"
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "GET /api/conversations, GET /api/messages/{other}, POST /api/messages, WS /api/ws/chat."
+  - task: "AI worker recommendations (Emergent LLM/Claude)"
+    implemented: true
+    working: "NA"
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "POST /api/ai/recommend-workers using claude-sonnet-4-5. Has rating-based fallback on error."
+  - task: "Payments (simulated) & invoices"
+    implemented: true
+    working: "NA"
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "POST /api/payments simulates success, marks booking paid; GET /api/invoices/{booking}."
+  - task: "Admin stats & users"
+    implemented: true
+    working: "NA"
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "GET /api/admin/stats, GET /api/admin/users (admin-only)."
+
+frontend:
+  - task: "Landing + language selection + auth (login/register)"
+    implemented: true
+    working: "NA"
+    file: "frontend/app/index.tsx, frontend/app/(auth)/*"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "Landing renders with EN/AR/UR selection. Auth context stores token+user in storage."
+  - task: "Tabs - home, search, jobs, chat, profile, admin"
+    implemented: true
+    working: "NA"
+    file: "frontend/app/(tabs)/*"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "Role-based tabs. Needs validation of data binding & navigation."
+  - task: "Detail screens - worker, job, chat, booking, job-post, worker-edit"
+    implemented: true
+    working: "NA"
+    file: "frontend/app/worker/[id].tsx, job/[id].tsx, chat/[id].tsx, booking/[id].tsx, job-post.tsx, worker-edit.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "Scaffolded, never tested end-to-end."
+
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 0
+  run_ui: false
+
+test_plan:
+  current_focus:
+    - "Auth - register & login (JWT, multi-role)"
+    - "Jobs - post/list/get, bidding, accept-bid -> auto booking"
+    - "Chat - REST messages + conversations + WebSocket"
+    - "AI worker recommendations (Emergent LLM/Claude)"
+    - "Bookings create/list/status"
+  stuck_tasks: []
+  test_all: true
+  test_priority: "high_first"
+
+agent_communication:
+    -agent: "main"
+    -message: |
+      Forked job. Entire backend+frontend was scaffolded in one pass by previous agent and NEVER tested.
+      App loads fine (landing page verified via screenshot). Please run a full BACKEND test pass first
+      against all endpoints using seeded credentials in /app/memory/test_credentials.md
+      (admin@worklink.com/Admin@123, client@worklink.com/Client@123, workers share Worker@123).
+      Focus on auth, jobs+bidding+accept->booking flow, bookings, reviews, chat (REST+WS), AI recommend,
+      payments, admin stats. Report any 4xx/5xx and schema mismatches.
