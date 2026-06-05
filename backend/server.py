@@ -749,10 +749,14 @@ async def seed_data():
 
 @app.on_event("startup")
 async def on_startup():
-    await seed_data()
+    # Seed must never crash startup (e.g. transient Atlas connectivity);
+    # a failed seed should not take the whole service down / cause restart loops.
+    try:
+        await seed_data()
+    except Exception:
+        log.exception("Initial seed skipped due to an error (non-fatal)")
 
-# Mount router & CORS
-app.include_router(api)
+# Mount CORS (router is included at the very end, after all routes are defined)
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=False,
@@ -765,6 +769,24 @@ app.add_middleware(
 async def shutdown():
     client.close()
 
+# ---------- Health checks ----------
+# App-level health endpoints (NOT under /api) so the container/Kubernetes
+# liveness & readiness probes that hit the backend root return 200.
+@app.get("/")
+async def health_root():
+    return {"status": "ok", "service": "WorkLink API", "version": "1.0"}
+
+@app.get("/health")
+async def health_check():
+    return {"status": "healthy"}
+
 @api.get("/")
 async def root():
     return {"message": "WorkLink API", "version": "1.0"}
+
+@api.get("/health")
+async def api_health():
+    return {"status": "healthy"}
+
+# Include the API router LAST so every @api route above is registered.
+app.include_router(api)
