@@ -1,0 +1,124 @@
+{
+  "theme": "Swiss & High-Contrast (Archetype 4)",
+  "vibe": "Fintech-level security, ultra-modern SaaS, premium professional appearance",
+  "colors": {
+    "primary": {
+      "DEFAULT": "#0F62FE",
+      "hover": "#0353E9",
+      "light": "#D0E2FF"
+    },
+    "dark_gray_neutrals": {
+      "900": "#111827",
+      "800": "#1F2937",
+      "700": "#374151",
+      "600": "#4B5563",
+      "500": "#6B7280"
+    },
+    "background": {
+      "light": "#F9FAFB",
+      "card": "#FFFFFF",
+      "dark": "#111827",
+      "dark_card": "#1F2937"
+    },
+    "semantic": {
+      "success": "#10B981",
+      "warning": "#F59E0B",
+      "error": "#EF4444",
+      "info": "#3B82F6"
+    }
+  },
+  "typography": {
+    "primary_font_english": {
+      "headings": "Outfit, sans-serif",
+      "body": "Manrope, sans-serif"
+    },
+    "primary_font_arabic_urdu": {
+      "headings": "Tajawal, sans-serif",
+      "body": "Tajawal, sans-serif"
+    },
+    "hierarchy": {
+      "h1": "text-4xl md:text-5xl font-extrabold tracking-tight",
+      "h2": "text-2xl md:text-3xl font-bold tracking-tight",
+      "h3": "text-xl font-semibold",
+      "body": "text-base font-medium leading-relaxed",
+      "small": "text-sm font-medium text-gray-500"
+    },
+    "rules": [
+      "No Inter or Roboto allowed.",
+      "Tight letter spacing on headings.",
+      "Large contrast between heading weights (extrabold) and body weights (medium)."
+    ]
+  },
+  "spacing_and_radius": {
+    "radius": {
+      "button": "rounded-lg",
+      "card": "rounded-xl",
+      "input": "rounded-lg",
+      "badge": "rounded-full"
+    },
+    "spacing": {
+      "container_padding": "p-4 md:p-8",
+      "section_gap": "gap-8 md:gap-12",
+      "card_padding": "p-6"
+    },
+    "shadows": {
+      "card": "shadow-sm border border-gray-100",
+      "floating_nav": "shadow-lg shadow-gray-900/5",
+      "button_hover": "shadow-md shadow-primary/20"
+    }
+  },
+  "images": {
+    "hero": {
+      "url": "https://images.unsplash.com/photo-1672748341520-6a839e6c05bb?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NjZ8MHwxfHNlYXJjaHwyfHxwcm9mZXNzaW9uYWwlMjBjb25zdHJ1Y3Rpb24lMjB3b3JrZXIlMjBoZWxtZXR8ZW58MHx8fHwxNzgwNjc3NjAyfDA&ixlib=rb-4.1.0&q=85",
+      "description": "Professional construction worker with helmet, representing high-quality trade workers."
+    },
+    "categories": [
+      {
+        "name": "Plumbing",
+        "url": "https://images.unsplash.com/photo-1676210133055-eab6ef033ce3?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzV8MHwxfHNlYXJjaHwyfHxwbHVtYmVyJTIwZml4aW5nJTIwcGlwZXxlbnwwfHx8fDE3ODA2Nzc2MDJ8MA&ixlib=rb-4.1.0&q=85"
+      },
+      {
+        "name": "Electrical",
+        "url": "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2ODh8MHwxfHNlYXJjaHwxfHxlbGVjdHJpY2lhbiUyMHdvcmtpbmclMjB3aXJlc3xlbnwwfHx8fDE3ODA2Nzc2MDJ8MA&ixlib=rb-4.1.0&q=85"
+      },
+      {
+        "name": "Painting",
+        "url": "https://images.unsplash.com/photo-1717281234297-3def5ae3eee1?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2Mzl8MHwxfHNlYXJjaHwxfHxwYWludGVyJTIwcGFpbnRpbmclMjB3YWxsfGVufDB8fHx8MTc4MDY3NzYxM3ww&ixlib=rb-4.1.0&q=85"
+      },
+      {
+        "name": "Carpentry",
+        "url": "https://images.pexels.com/photos/313776/pexels-photo-313776.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"
+      }
+    ],
+    "profiles": [
+      {
+        "url": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzl8MHwxfHNlYXJjaHwxfHxwcm9mZXNzaW9uYWwlMjBwb3J0cmFpdHxlbnwwfHx8fDE3ODA1ODU1Njd8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Professional portrait for worker placeholder."
+      }
+    ]
+  },
+  "component_patterns": {
+    "worker_card": "Minimalist card (bg-white, rounded-xl, border border-gray-100). Top half: worker photo with verified badge. Bottom half: Name (h3), Trade category (small text), Rating (star icon + score). Bottom action: 'Book Now' button in primary blue.",
+    "job_posting_form": "Multi-step form with progress indicator. Use crisp inputs (rounded-lg, border-gray-200, focus:ring-2 focus:ring-primary). Fintech-level clean labels.",
+    "status_badges": "Pill-shaped (rounded-full) badges. Pending (Gray), Accepted (Blue), In-Progress (Warning/Amber), Completed (Success/Green).",
+    "invoice_view": "Swiss layout, high-contrast black/white structure with blue accents for total amounts. Clear, tabular data alignment."
+  },
+  "tab_navigation": {
+    "structure": [
+      { "id": "home", "label": "Home", "icon": "House" },
+      { "id": "search", "label": "Search", "icon": "MagnifyingGlass" },
+      { "id": "jobs", "label": "Jobs/Bookings", "icon": "Briefcase" },
+      { "id": "chat", "label": "Chat", "icon": "ChatTeardropText" },
+      { "id": "profile", "label": "Profile", "icon": "UserCircle" }
+    ],
+    "design": "Floating glassmorphism bottom tab bar for mobile or fixed sidebar for web. Active state uses primary blue icon and text, inactive uses gray-500."
+  },
+  "rtl_considerations": {
+    "layout": "Use logical properties instead of physical (e.g., ms-* instead of ml-*, me-* instead of mr-*, ps-* instead of pl-*).",
+    "flexbox": "Use flex-row and rely on dir='rtl' on the HTML body to automatically flip direction.",
+    "icons": "Icons implying direction (arrows, chevrons) must be flipped horizontally in RTL mode.",
+    "typography": "Ensure line-heights are slightly increased (leading-loose) for Arabic and Urdu to accommodate taller glyphs.",
+    "fonts": "Switch to Tajawal when language is AR or UR."
+  },
+  "testing_attributes": "All interactive elements MUST include a data-testid attribute in kebab-case based on role (e.g., data-testid='book-now-button')."
+}
